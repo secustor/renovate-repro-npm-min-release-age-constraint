@@ -1,0 +1,8 @@
+{
+  "name": "renovate-repro-npm-min-release-age-constraint",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "tinyexec": "^1.0.0"
+  }
+}
