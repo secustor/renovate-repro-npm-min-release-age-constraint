@@ -1,19 +1,22 @@
-# Renovate reproduction: lock file maintenance stays pending with `constraints.npm: "<12"`
+# Renovate reproduction: the npm release age check ignores `.nvmrc`
 
-With `minimumReleaseAgePackageManagerSync`, Renovate should skip the minimum release age check for lock file maintenance when npm enforces the age itself.
-Here npm does: the `.npmrc` sets `min-release-age=7`, and Renovate installs the newest npm below v12, which is v11.10.0 or later and supports `min-release-age`.
+Branch `nvmrc-node-18` of this repository adds an `.nvmrc` with Node 18 to the `main` setup.
 
-## Current behavior
+With `minimumReleaseAgePackageManagerSync`, Renovate may only skip the minimum release age check for lock file maintenance when the npm which it installs enforces the age.
+Here it does not: npm 11 requires Node `^20.17.0 || >=22.9.0`, so for Node 18 Renovate installs npm 10, which ignores `min-release-age`.
 
-The lock file maintenance PR keeps the `renovate/stability-days` status check on pending ("Updates have not met minimum release age requirement").
-Renovate only accepts an npm constraint which as a whole is within `>=11.10.0`, and `<12` also allows older npm versions.
+## Behavior with renovatebot/renovate#48942 alone
+
+The `renovate/stability-days` check passes, as the status check cannot read the `.nvmrc`, assumes the latest Node and counts npm 11.
+Lock file maintenance then runs npm 10, which installs versions younger than 7 days.
 
 ## Expected behavior
 
-The `renovate/stability-days` check passes, because the npm version Renovate installs for `<12` enforces `min-release-age`.
+The `renovate/stability-days` check stays pending, because Renovate reads the `.nvmrc` at extraction and resolves npm 10 for Node 18.
 
 ## Setup
 
 - `renovate.json`: `constraints.npm: "<12"`, `minimumReleaseAge: "7 days"`, `minimumReleaseAgePackageManagerSync: true`, lock file maintenance enabled
 - `.npmrc`: `min-release-age=7`
+- `.nvmrc`: `18`
 - `package-lock.json`: locks `tinyexec` 1.4.0 for `^1.0.0`, so lock file maintenance has an update
